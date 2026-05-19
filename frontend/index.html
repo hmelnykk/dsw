@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Uklon Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-10">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-4xl font-bold">
+                Uklon Ride Admin
+            </h1>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 mb-10">
+            <h2 class="text-2xl font-semibold mb-4">
+                Create Ride
+            </h2>
+            <div class="grid grid-cols-2 gap-4">
+                <input id="pickup" type="text" placeholder="Pickup" class="border rounded-lg p-3" />
+                <input id="destination" type="text" placeholder="Destination" class="border rounded-lg p-3" />
+                <input id="price" type="number" placeholder="Price" class="border rounded-lg p-3" />
+            </div>
+            <button onclick="createRide()" class="mt-4 bg-black text-white px-6 py-3 rounded-lg">
+                Create
+            </button>
+        </div>
+        <div id="rides" class="space-y-4"></div>
+    </div>
+    <script src="./admin.js"></script>
+</body>
+</html>
