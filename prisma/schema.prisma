@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Passenger {
+  id        Int    @id @default(autoincrement())
+  fullName  String
+  phone     String
+  rides     Ride[]
+}
+
+model Driver {
+  id        Int    @id @default(autoincrement())
+  fullName  String
+  phone     String
+  rating    Int    @default(0)
+  rides     Ride[]
+}
+
+model Ride {
+  id           Int        @id @default(autoincrement())
+  pickup       String
+  destination  String
+  price        Int
+  status       String
+  createdAt    DateTime   @default(now())
+  passengerId  Int
+  driverId     Int
+
+  passenger Passenger @relation(fields: [passengerId], references: [id], onDelete: Cascade)
+  driver    Driver    @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([passengerId])
+  @@index([driverId])
+}

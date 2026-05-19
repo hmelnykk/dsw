@@ -1,4 +1,5 @@
 import { createObjectCsvWriter } from "csv-writer";
+import { createOutputStrategy } from "../output/create-output-strategy.js";
 
 const csvWriter = createObjectCsvWriter({
   path: "rides.csv",
@@ -15,6 +16,8 @@ const csvWriter = createObjectCsvWriter({
 
 const rides = [];
 
+const outputStrategy = await createOutputStrategy();
+
 for (let i = 1; i <= 1000; i++) {
   rides.push({
     pickup: `Point ${i}`,
@@ -26,6 +29,7 @@ for (let i = 1; i <= 1000; i++) {
   });
 }
 
-csvWriter.writeRecords(rides).then(() => {
-  console.log("CSV generated");
+csvWriter.writeRecords(rides).then(async () => {
+  await outputStrategy.send("CSV generated");
+  await outputStrategy.close?.();
 });

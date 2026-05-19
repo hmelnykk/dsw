@@ -1,15 +1,12 @@
-import fs from "fs";
-import csv from "csv-parser";
 import { prisma } from "../prisma/prisma.js";
+import { createOutputStrategy } from "../output/create-output-strategy.js";
+import { readRidesCsv } from "./read-csv.js";
 
-const rides: any[] = [];
+async function importCsv() {
+  const rides = await readRidesCsv("rides.csv");
+  const outputStrategy = await createOutputStrategy();
 
-fs.createReadStream("rides.csv")
-  .pipe(csv())
-  .on("data", (data) => {
-    rides.push(data);
-  })
-  .on("end", async () => {
+  try {
     const passengerIds = [...new Set(rides.map((ride) => Number(ride.passengerId)))];
     const driverIds = [...new Set(rides.map((ride) => Number(ride.driverId)))];
 
@@ -42,18 +39,30 @@ fs.createReadStream("rides.csv")
       )
     );
 
-    for (const ride of rides) {
-      await prisma.ride.create({
-        data: {
-          pickup: ride.pickup,
-          destination: ride.destination,
-          price: Number(ride.price),
-          status: ride.status,
-          passengerId: Number(ride.passengerId),
-          driverId: Number(ride.driverId),
-        },
-      });
+    await prisma.ride.createMany({
+      data: rides.map((ride) => ({
+        pickup: ride.pickup,
+        destination: ride.destination,
+        price: Number(ride.price),
+        status: ride.status,
+        passengerId: Number(ride.passengerId),
+        driverId: Number(ride.driverId),
+      })),
+    });
+
+    const chunkSize = 100;
+
+    for (let index = 0; index < rides.length; index += chunkSize) {
+      const chunk = rides.slice(index, index + chunkSize);
+
+      await outputStrategy.send(JSON.stringify(chunk));
     }
 
-    console.log("CSV imported");
-  });
+    await outputStrategy.send(`CSV imported: ${rides.length} rides`);
+  } finally {
+    await outputStrategy.close?.();
+    await prisma.$disconnect();
+  }
+}
+
+void importCsv();

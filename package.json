@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch backend/src/server.ts",
-    "generate:csv": "ts-node backend/src/csv/generate-csv.ts",
-    "import:csv": "ts-node backend/src/csv/import-csv.ts"
+    "generate:csv": "tsx backend/src/csv/generate-csv.ts",
+    "import:csv": "tsx backend/src/csv/import-csv.ts",
+    "subscribe:redis": "docker exec -it dsw-redis-1 redis-cli"
   },
   "repository": {
     "type": "git",

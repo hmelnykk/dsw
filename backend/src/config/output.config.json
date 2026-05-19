@@ -1,0 +1,12 @@
+{
+  "strategy": "redis",
+  "kafka": {
+    "clientId": "dsw-rides-output",
+    "brokers": ["localhost:9092"],
+    "topic": "rides-output"
+  },
+  "redis": {
+    "url": "redis://localhost:6379",
+    "channel": "rides-output"
+  }
+}
