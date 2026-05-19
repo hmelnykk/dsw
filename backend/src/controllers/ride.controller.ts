@@ -25,4 +25,34 @@ router.get("/", async (_, res) => {
   res.json(rides);
 });
 
+router.put("/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    const updatedRide = await rideService.updateRide(id, req.body);
+
+    res.json(updatedRide);
+  } catch (error) {
+    res.status(400).json({
+      message: "Error updating ride",
+    });
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    await rideService.deleteRide(id);
+
+    res.json({
+      message: "Ride deleted",
+    });
+  } catch (error) {
+    res.status(400).json({
+      message: "Error deleting ride",
+    });
+  }
+});
+
 export default router;
